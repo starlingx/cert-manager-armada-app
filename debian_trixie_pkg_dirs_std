@@ -1,3 +1,4 @@
 helm-charts/upstream/cert-manager-helm
+helm-charts/upstream/trust-manager-helm
 python3-k8sapp-cert-manager
 stx-cert-manager-helm

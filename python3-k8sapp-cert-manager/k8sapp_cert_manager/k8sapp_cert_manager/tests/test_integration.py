@@ -45,6 +45,11 @@ class TestConstantsIntegration(unittest.TestCase):
             app_constants.HELM_CHART_NS_CERT_MANAGER,
             app_constants.HELM_APP_CERT_MANAGER)
 
+    def test_trust_manager_chart_constant(self):
+        """Verify the trust-manager chart name."""
+        self.assertEqual(
+            app_constants.HELM_CHART_TRUST_MANAGER, 'trust-manager')
+
     def test_component_label_constant(self):
         """Verify HELM_CHART_COMPONENT_LABEL."""
         self.assertEqual(
@@ -105,6 +110,12 @@ class TestModuleImports(unittest.TestCase):
         from k8sapp_cert_manager.helm import (
             cert_manager)
         self.assertIsNotNone(cert_manager)
+
+    def test_import_trust_manager_helm(self):
+        """Verify trust_manager helm module imports."""
+        from k8sapp_cert_manager.helm import (
+            trust_manager)
+        self.assertTrue(hasattr(trust_manager, 'TrustManagerHelm'))
 
     def test_import_lifecycle(self):
         """Verify lifecycle module imports."""

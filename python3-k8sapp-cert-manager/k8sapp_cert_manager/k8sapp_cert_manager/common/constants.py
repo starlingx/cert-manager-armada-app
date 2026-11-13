@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2020 Wind River Systems, Inc.
+# Copyright (c) 2020,2026 Wind River Systems, Inc.
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -10,3 +10,4 @@ HELM_APP_CERT_MANAGER = 'cert-manager'
 HELM_CHART_CERT_MANAGER = 'cert-manager'
 HELM_CHART_NS_CERT_MANAGER = 'cert-manager'
 HELM_CHART_COMPONENT_LABEL = 'app.starlingx.io/component'
+HELM_CHART_TRUST_MANAGER = 'trust-manager'

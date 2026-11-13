@@ -1,0 +1,32 @@
+From 9bffd2bf931bdd6eb0c86df5eddd34a7b37b7fc7 Mon Sep 17 00:00:00 2001
+From: Eduardo Almeida dos Santos <Eduardo.AlmeidadosSantos@windriver.com>
+Date: Thu, 26 Nov 2026 14:23:27 -0300
+Subject: [PATCH] Allow adding properties to values.yaml
+
+The app_framework needs the chart to allow adding properties that
+are not listed in values.schema.json because it uses this to add
+"reconcile_trigger" and force fluxcd reconciliation. Once the
+FluxCD CLI is available on the platform, this patch will no
+longer be needed.
+
+Signed-off-by: Eduardo Almeida dos Santos <Eduardo.AlmeidadosSantos@windriver.com>
+---
+ deploy/charts/trust-manager/values.schema.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/deploy/charts/trust-manager/values.schema.json b/deploy/charts/trust-manager/values.schema.json
+index 75326e7..bb26f82 100644
+--- a/deploy/charts/trust-manager/values.schema.json
++++ b/deploy/charts/trust-manager/values.schema.json
+@@ -1,7 +1,7 @@
+ {
+   "$defs": {
+     "helm-values": {
+-      "additionalProperties": false,
++      "additionalProperties": true,
+       "properties": {
+         "affinity": {
+           "$ref": "#/$defs/helm-values.affinity"
+-- 
+2.43.0
+

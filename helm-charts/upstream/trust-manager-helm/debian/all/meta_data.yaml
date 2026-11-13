@@ -1,0 +1,15 @@
+---
+debname: trust-manager-helm
+debver: 0.26.0-1
+dl_path:
+  name: trust-manager-v0.26.0.tar.gz
+  url: https://github.com/cert-manager/trust-manager/archive/refs/tags/v0.26.0.tar.gz
+  sha256sum: 8d90455465928ead3f4360faba0d674a98863a4ee8bc2fe61701766ff9d5cb33
+src_files:
+  - trust-manager-helm/files/Makefile
+revision:
+  dist: $STX_DIST
+  stx_patch: 0
+  GITREVCOUNT:
+    BASE_SRCREV: 1828e07540cb63755056a7039b1dce8e6abbd0ae
+    SRC_DIR: ${MY_REPO}/stx/cert-manager-armada-app/helm-charts/upstream/trust-manager-helm

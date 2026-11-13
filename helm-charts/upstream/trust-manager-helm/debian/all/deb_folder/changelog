@@ -1,0 +1,5 @@
+trust-manager-helm (0.26.0-1) unstable; urgency=medium
+
+  * Initial release based on upstream trust-manager v0.26.0.
+
+ -- ealmeida <Eduardo.AlmeidadosSantos@windriver.com>  Thu, 26 Nov 2026 14:23:48 -0300

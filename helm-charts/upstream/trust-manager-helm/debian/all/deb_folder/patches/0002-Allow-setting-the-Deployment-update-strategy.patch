@@ -1,0 +1,87 @@
+From 9af0ab07aa9fc7e10d2665844762f05162cf308d Mon Sep 17 00:00:00 2001
+From: Eduardo Almeida dos Santos <Eduardo.AlmeidadosSantos@windriver.com>
+Date: Thu, 26 Nov 2026 14:23:27 -0300
+Subject: [PATCH] Allow setting the Deployment update strategy
+
+The chart has no value for the Deployment update strategy, so the
+Kubernetes default (maxSurge 25%, maxUnavailable 25%) is always used.
+With two replicas this rounds to maxSurge 1 and maxUnavailable 0
+(surge rounds up, unavailable rounds down). With required pod
+anti-affinity across two controllers, that deadlocks a rollout: the
+surge pod cannot be scheduled and no old pod is removed.
+
+Add a "strategy" value, rendered as-is into the Deployment spec when
+set, so the platform can use the same RollingUpdate settings as
+cert-manager (maxSurge 1, maxUnavailable 1).
+
+Signed-off-by: Eduardo Almeida dos Santos <Eduardo.AlmeidadosSantos@windriver.com>
+---
+ deploy/charts/trust-manager/templates/deployment.yaml | 4 ++++
+ deploy/charts/trust-manager/values.schema.json        | 8 ++++++++
+ deploy/charts/trust-manager/values.yaml               | 9 +++++++++
+ 3 files changed, 21 insertions(+)
+
+diff --git a/deploy/charts/trust-manager/templates/deployment.yaml b/deploy/charts/trust-manager/templates/deployment.yaml
+index ba52da8..55c4bb2 100644
+--- a/deploy/charts/trust-manager/templates/deployment.yaml
++++ b/deploy/charts/trust-manager/templates/deployment.yaml
+@@ -12,6 +12,10 @@ metadata:
+ spec:
+   replicas: {{ .Values.replicaCount }}
+   revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       app: {{ include "trust-manager.name" . }}
+diff --git a/deploy/charts/trust-manager/values.schema.json b/deploy/charts/trust-manager/values.schema.json
+index bb26f82..e1759de 100644
+--- a/deploy/charts/trust-manager/values.schema.json
++++ b/deploy/charts/trust-manager/values.schema.json
+@@ -87,6 +87,9 @@
+         "serviceAccount": {
+           "$ref": "#/$defs/helm-values.serviceAccount"
+         },
++        "strategy": {
++          "$ref": "#/$defs/helm-values.strategy"
++        },
+         "tolerations": {
+           "$ref": "#/$defs/helm-values.tolerations"
+         },
+@@ -952,6 +955,11 @@
+       "description": "The name of the service account to use.\nIf not set and create is true, a name is generated using the fullname template.",
+       "type": "string"
+     },
++    "helm-values.strategy": {
++      "default": {},
++      "description": "Deployment update strategy.",
++      "type": "object"
++    },
+     "helm-values.tolerations": {
+       "default": [],
+       "description": "List of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).\nFor example:\ntolerations:\n- key: foo.bar.com/role\n  operator: Equal\n  value: master\n  effect: NoSchedule",
+diff --git a/deploy/charts/trust-manager/values.yaml b/deploy/charts/trust-manager/values.yaml
+index f872a56..06e3773 100644
+--- a/deploy/charts/trust-manager/values.yaml
++++ b/deploy/charts/trust-manager/values.yaml
+@@ -43,6 +43,15 @@ replicaCount: 1
+ # +docs:type=number,null
+ revisionHistoryLimit: 10
+ 
++# Deployment update strategy. For example:
++#   strategy:
++#     type: RollingUpdate
++#     rollingUpdate:
++#       maxSurge: 1
++#       maxUnavailable: 1
++# +docs:property
++strategy: {}
++
+ nameOverride: ""
+ 
+ # The namespace to install trust-manager into.
+-- 
+2.43.0
+

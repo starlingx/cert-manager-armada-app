@@ -1,0 +1,46 @@
+#
+# Copyright (c) 2026 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+imagePullSecrets:
+  - name: default-registry-key
+image:
+  repository: quay.io/jetstack/trust-manager
+  tag: v0.26.0
+# The public CA package (Bundle source "useDefaultCAs") is not shipped.
+defaultPackage:
+  enabled: false
+# Bundles write ConfigMaps only. Secret targets are off; enabling them needs
+# both secretTargets.enabled and authorizedSecrets set (user overrides).
+secretTargets:
+  enabled: false
+replicaCount: 1
+app:
+  podLabels:
+    app.starlingx.io/component: "platform"
+nodeSelector:
+  node-role.kubernetes.io/control-plane: ""
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: app
+              operator: In
+              values:
+                - trust-manager
+        topologyKey: kubernetes.io/hostname
+tolerations:
+  - key: "node-role.kubernetes.io/master"
+    operator: "Exists"
+    effect: "NoSchedule"
+  - key: "node-role.kubernetes.io/control-plane"
+    operator: "Exists"
+    effect: "NoSchedule"
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
